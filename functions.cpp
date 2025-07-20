@@ -70,7 +70,9 @@ std::string LoadShader(const std::string& shaderPath)
     }
 }
 
-unsigned int CreateCircleProgram(unsigned int &VAO, int amountOfTriangles, const char* vertexShaderSource, const char* fragmentShaderSource)
+void CreateCircle(
+    unsigned int &VAO, 
+    int amountOfTriangles)
 {   
     int totalAmountOfVertices = (amountOfTriangles + amountOfCircleCenterVertices) * numOfDimensionsInVertex;
     float circleVertices[totalAmountOfVertices];
@@ -78,7 +80,7 @@ unsigned int CreateCircleProgram(unsigned int &VAO, int amountOfTriangles, const
 
     CreateCircleVertices(circleVertices, startingPoint, amountOfTriangles);
 
-    PrintArray(circleVertices, totalAmountOfVertices);
+    //PrintArray(circleVertices, totalAmountOfVertices);
 
     //Vertex Array Object
     glGenVertexArrays(1, &VAO); // tworzy VAO
@@ -110,35 +112,13 @@ unsigned int CreateCircleProgram(unsigned int &VAO, int amountOfTriangles, const
     );
     glEnableVertexAttribArray(0); //wybierz layout 0 jako aktywny
 
-    unsigned int vertexShader;
-    vertexShader = glCreateShader(GL_VERTEX_SHADER);
-
-    glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-    glCompileShader(vertexShader);
+    float colors[] = { 0 };
+    unsigned int VBO_colors;
+    glGenBuffers(1, &VBO_colors);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO_colors); //ustaw VBO jako aktywny array buffer; wszelkie rzeczy na GL_ARRAY_BUFFER będą dotyczyły obiektu VBO
+    glBufferData(GL_ARRAY_BUFFER, sizeof(colors), colors, GL_STATIC_DRAW); //wypełnij bufor (GPU) danymi
     
-    CheckShaderCompilation(vertexShader);
-    
-    unsigned int fragmentShader;
-    fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-
-    glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-    glCompileShader(fragmentShader);
-
-    CheckShaderCompilation(fragmentShader);
-
-    unsigned int shaderProgram;
-    shaderProgram = glCreateProgram();
-    glAttachShader(shaderProgram, vertexShader);
-    glAttachShader(shaderProgram, fragmentShader);
-    glLinkProgram(shaderProgram);
-    CheckShaderLink(shaderProgram);
-
-    glUseProgram(shaderProgram);
-
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
-    
-    return shaderProgram;
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(float), (void*)0);            
 }
 
 void GetCircle2DVertex(float* startingPoint, float angle, float radius, float* outputVertex)

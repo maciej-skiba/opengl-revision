@@ -20,14 +20,12 @@ int main(void)
     extern int numOfDimensionsInVertex;
     extern int amountOfCircleCenterVertices;
 
-    std::string vertShaderStr = LoadShader("../shaders/3.3.vert.shad");
-    std::string fragShaderStr = LoadShader("../shaders/3.3.frag.shad");
+    const char* vertexShaderPath = "../shaders/3.3.vert.shad";
+    const char* fragmentShaderPath = "../shaders/3.3.frag.shad";
 
-    const char* vertShader = vertShaderStr.c_str();
-    const char* fragShader = fragShaderStr.c_str();
+    Shader shader(vertexShaderPath, fragmentShaderPath);
 
-
-    unsigned int triangleProgram = CreateCircleProgram(VAO, amountOfTrianglesInCircle, vertShader, fragShader);
+    CreateCircle(VAO, amountOfTrianglesInCircle);
 
     // -- uncomment to see the outline only --
     //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
@@ -39,7 +37,20 @@ int main(void)
         glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
 
-        glUseProgram(triangleProgram);
+        shader.UseProgram();
+
+        float timeValue = glfwGetTime();
+        float blueValue = sin(timeValue) / 2.0f + 0.5f;
+        int vertexBlueColorLocation = glGetUniformLocation(shader.ID, "blueColor");
+        glUniform1f(vertexBlueColorLocation, blueValue);
+
+        // rotate using transformation matrix 
+        unsigned int transformLoc = glGetUniformLocation(shader.ID, "transform");
+        glm::mat4 transMatrix = glm::mat4(1.0f); // make sure to initialize matrix to identity matrix first
+        transMatrix = glm::translate(transMatrix, glm::vec3(sin(timeValue) / 5.0f , cos(timeValue) / 5.0f, 0.0f));
+        transMatrix = glm::rotate(transMatrix, timeValue, glm::vec3(0.0f, 0.0f, 1.0f));
+        glUniformMatrix4fv(transformLoc, 1, GL_FALSE, glm::value_ptr(transMatrix));
+
         glBindVertexArray(VAO);
         glDrawElements(GL_TRIANGLES, (amountOfTrianglesInCircle + amountOfCircleCenterVertices) * numOfDimensionsInVertex, GL_UNSIGNED_INT, 0);
 
